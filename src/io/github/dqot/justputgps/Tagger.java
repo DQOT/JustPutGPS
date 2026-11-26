@@ -69,7 +69,7 @@ final class Tagger {
             write(ex, d);
             return done(name, d, "");
         } catch (SecurityException | IOException | IllegalArgumentException | UnsupportedOperationException e) {
-            if (!allowCopy) return skip(name, "쓰기 불가 (" + e.getMessage() + ")");
+            if (!allowCopy) return skip(name, c.getString(R.string.skip_not_writable, e.getMessage()));
         }
 
         // Read-only source: check first, so nothing is copied for a photo that will not match.
@@ -77,7 +77,7 @@ final class Tagger {
         try (ParcelFileDescriptor pfd = cr.openFileDescriptor(uri, "r")) {
             d = decide(new ExifInterface(pfd.getFileDescriptor()));
         } catch (Exception e) {
-            return skip(name, "읽기 실패 (" + e.getMessage() + ")");
+            return skip(name, c.getString(R.string.skip_read_failed, e.getMessage()));
         }
         if (d.skip != null) return skip(name, d.skip);
 
@@ -90,10 +90,10 @@ final class Tagger {
             ContentValues v = new ContentValues();
             v.put(MediaStore.Images.Media.IS_PENDING, 0);
             cr.update(copy, v, null, null);
-            return done(name, d, " · 사본을 " + COPY_DIR + "에 저장");
+            return done(name, d, c.getString(R.string.copy_saved, COPY_DIR));
         } catch (Exception e) {
             if (copy != null) cr.delete(copy, null, null);
-            return skip(name, "사본 저장 실패 (" + e.getMessage() + ")");
+            return skip(name, c.getString(R.string.skip_copy_failed, e.getMessage()));
         }
     }
 
@@ -122,17 +122,17 @@ final class Tagger {
     private Decision decide(ExifInterface ex) {
         Decision d = new Decision();
         if (!overwrite && ex.getLatLong(new float[2])) {
-            d.skip = "이미 위치 있음";
+            d.skip = c.getString(R.string.skip_has_gps);
             return d;
         }
         Long utc = captureUtc(ex);
         if (utc == null) {
-            d.skip = "촬영 시간 없음";
+            d.skip = c.getString(R.string.skip_no_time);
             return d;
         }
         d.utc = utc + offsetMs;
         d.r = Matcher.locate(db, d.utc, maxGapMs);
-        if (d.r == null) d.skip = "그 시각 기록 없음";
+        if (d.r == null) d.skip = c.getString(R.string.skip_no_track);
         return d;
     }
 
@@ -225,8 +225,8 @@ final class Tagger {
 
     private String done(String name, Decision d, String extra) {
         tagged++;
-        return String.format(Locale.ROOT, "✓ %s  %.5f, %.5f  (%s, %d분)%s",
-                name, d.r.lat, d.r.lon, d.r.how, Math.round(d.r.gapMs / 60_000.0), extra);
+        return String.format(Locale.ROOT, c.getString(R.string.tag_done),
+                name, d.r.lat, d.r.lon, c.getString(d.r.how), Math.round(d.r.gapMs / 60_000.0), extra);
     }
 
     private String skip(String name, String why) {

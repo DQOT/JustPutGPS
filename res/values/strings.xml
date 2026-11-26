@@ -1,7 +1,83 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">JustPutGPS</string>
-    <string name="share_label">JustPutGPS로 위치 넣기</string>
-    <string name="tile_label">위치 기록</string>
+    <string name="share_label">Add location with JustPutGPS</string>
+    <string name="tile_label">Location log</string>
     <color name="icon_bg">#FF1E6B52</color>
+
+    <string name="mode_balanced">Balanced mode</string>
+    <string name="mode_gps">GPS mode</string>
+    <string name="tile_off">Off</string>
+
+    <string name="channel_logging">Location logging</string>
+    <string name="notif_title">Logging location · %1$s</string>
+    <string name="action_stop">Stop</string>
+    <string name="status_today">Today: %1$d</string>
+    <string name="status_last">" · last %1$s"</string>
+    <string name="status_on">● Logging · %1$s</string>
+    <string name="status_off">○ Off</string>
+
+    <string name="how_stayed">stayed</string>
+    <string name="how_interpolated">interpolated</string>
+    <string name="how_nearest">nearest</string>
+    <string name="tag_done">✓ %1$s  %2$.5f, %3$.5f  (%4$s, %5$d min)%6$s</string>
+    <string name="copy_saved">" · copy saved to %1$s"</string>
+    <string name="skip_not_writable">can\'t write (%1$s)</string>
+    <string name="skip_read_failed">can\'t read (%1$s)</string>
+    <string name="skip_copy_failed">couldn\'t save a copy (%1$s)</string>
+    <string name="skip_has_gps">already has a location</string>
+    <string name="skip_no_time">no capture time</string>
+    <string name="skip_no_track">no record at that time</string>
+
+    <string name="need_fine_location">Precise location is required. With approximate location only, positions can be off by several km.</string>
+    <string name="tagging_shared">Processing %1$d shared photo(s)</string>
+    <string name="tag_summary">Done: %1$d tagged, %2$d skipped</string>
+    <string name="pick_folder_first">Choose a folder first</string>
+    <string name="tagging_folder">Processing folder</string>
+    <string name="folder_unreadable">Can\'t read the folder: %1$s. Choose it again.</string>
+
+    <string name="retention_title">Delete old records</string>
+    <string name="retention_message">Shortening the period deletes %1$d older records right away. This can\'t be undone.</string>
+    <string name="retention_ok">Delete and change</string>
+    <string name="deleted_old">Deleted %1$d old records</string>
+    <string name="cancel">Cancel</string>
+    <string name="nothing_to_delete">No records to delete</string>
+    <string name="delete_all_title">Delete all records</string>
+    <string name="delete_all_message">This deletes all %1$d location records and can\'t be undone. Export to GPX first if you want to keep them.</string>
+    <string name="delete_all_ok">Delete all</string>
+    <string name="deleted_all">Deleted %1$d records</string>
+
+    <string name="gpx_export">Export GPX</string>
+    <string name="gpx_import">Import GPX</string>
+    <string name="gpx_exported">Exported GPX: %1$d points</string>
+    <string name="gpx_export_failed">GPX export failed: %1$s</string>
+    <string name="gpx_imported">Imported GPX: %1$d new of %2$d points</string>
+    <string name="gpx_import_failed">GPX import failed: %1$s</string>
+
+    <string name="logging_start">Start logging</string>
+    <string name="logging_stop">Stop logging</string>
+    <string name="perm_always">Location permission: allowed all the time. Logging still runs only when you turn it on. The tile turns it on and off directly, and logging that was on resumes after a reboot or an app update.</string>
+    <string name="perm_while_in_use">Location permission: only while using the app. Tapping the tile briefly opens the app to start logging. After a reboot or an app update, logging stays off. \"Allow all the time\" only changes the permission; logging still runs only when you turn it on.</string>
+    <string name="perm_always_button">Change location permission to \"Allow all the time\"</string>
+    <string name="folder_none">Folder: none</string>
+    <string name="folder_label">Folder: %1$s</string>
+    <string name="track_none">No records saved</string>
+    <string name="track_info">%1$d records since %2$s · about %3$d KB</string>
+
+    <string name="section_logging">Location logging</string>
+    <string name="mode_balanced_desc">Balanced (default) · Wi-Fi and cell towers, about 100 m, light on battery</string>
+    <string name="mode_gps_desc">GPS · accurate to a few meters, uses more battery</string>
+    <string name="section_tagging">Add location to photos</string>
+    <string name="tagging_help">When exporting JPGs from Lightroom, set metadata to \"All\" and include location info. Pick \"Add location with JustPutGPS\" in the share menu, or choose the folder Quick Share saves to (Download/Quick Share) and process it all at once.</string>
+    <string name="choose_folder">Choose folder</string>
+    <string name="process_folder">Process folder</string>
+    <string name="offset_label">Time offset (minutes added to the camera time, e.g. 60 or -60 for a wrong time zone)</string>
+    <string name="max_gap_label">Max gap (minutes; photos with no record closer than this are skipped)</string>
+    <string name="overwrite_label">Also overwrite photos that already have a location</string>
+    <string name="section_track">Records</string>
+    <string name="retention_label">Keep records for (older ones are deleted once a day)</string>
+    <string name="keep_3m">3 months</string>
+    <string name="keep_1y">1 year</string>
+    <string name="keep_forever">Forever</string>
+    <string name="section_log">Log</string>
 </resources>

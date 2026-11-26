@@ -21,6 +21,7 @@ import android.widget.TextView;
 
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -42,7 +43,7 @@ public final class MainActivity extends Activity {
     private final ExecutorService bg = Executors.newSingleThreadExecutor();
 
     private static final int[] KEEP_DAYS = {90, 365, 0};
-    private static final String[] KEEP_LABELS = {"3개월", "1년", "무제한"};
+    private static final int[] KEEP_LABELS = {R.string.keep_3m, R.string.keep_1y, R.string.keep_forever};
 
     private TextView status, permission, folder, trackInfo, log;
     private Button toggle, background;
@@ -136,7 +137,7 @@ public final class MainActivity extends Activity {
             if (LocationService.hasLocationPermission(this)) {
                 LocationService.start(this);
             } else {
-                append("정확한 위치 권한이 필요함. 대략적인 위치만 허용하면 수 km 오차가 생김");
+                append(getString(R.string.need_fine_location));
             }
         }
         refresh();
@@ -146,32 +147,32 @@ public final class MainActivity extends Activity {
 
     private void tagShared(List<Uri> uris) {
         saveTagSettings();
-        append("공유받은 사진 " + uris.size() + "장 처리 중");
+        append(getString(R.string.tagging_shared, uris.size()));
         bg.execute(() -> {
             Tagger t = new Tagger(this);
             for (Uri u : uris) {
                 String line = t.process(u, true);
                 runOnUiThread(() -> append(line));
             }
-            runOnUiThread(() -> append("완료: " + t.tagged + "장 태그, " + t.skipped + "장 건너뜀"));
+            runOnUiThread(() -> append(getString(R.string.tag_summary, t.tagged, t.skipped)));
         });
     }
 
     private void tagFolder() {
         String f = Prefs.folder(this);
         if (f == null) {
-            append("먼저 폴더를 선택");
+            append(getString(R.string.pick_folder_first));
             return;
         }
         saveTagSettings();
-        append("폴더 처리 중");
+        append(getString(R.string.tagging_folder));
         bg.execute(() -> {
             Tagger t = new Tagger(this);
             try {
                 for (String line : t.processFolder(Uri.parse(f))) runOnUiThread(() -> append(line));
-                runOnUiThread(() -> append("완료: " + t.tagged + "장 태그, " + t.skipped + "장 건너뜀"));
+                runOnUiThread(() -> append(getString(R.string.tag_summary, t.tagged, t.skipped)));
             } catch (Exception e) {
-                runOnUiThread(() -> append("폴더를 읽을 수 없음: " + e.getMessage() + ". 폴더를 다시 선택"));
+                runOnUiThread(() -> append(getString(R.string.folder_unreadable, e.getMessage())));
             }
         });
     }
@@ -207,19 +208,19 @@ public final class MainActivity extends Activity {
                     return;
                 }
                 new AlertDialog.Builder(this)
-                        .setTitle("오래된 기록 삭제")
-                        .setMessage("보관 기간을 줄이면 지난 기록 " + doomed + "개가 바로 삭제됨. 되돌릴 수 없음.")
-                        .setPositiveButton("삭제하고 변경", (d, w) -> {
+                        .setTitle(R.string.retention_title)
+                        .setMessage(getString(R.string.retention_message, doomed))
+                        .setPositiveButton(R.string.retention_ok, (d, w) -> {
                             Prefs.setRetentionDays(this, days);
                             bg.execute(() -> {
                                 int n = TrackDb.get(this).deleteBefore(cutoff);
                                 runOnUiThread(() -> {
-                                    append("지난 기록 " + n + "개 삭제");
+                                    append(getString(R.string.deleted_old, n));
                                     refresh();
                                 });
                             });
                         })
-                        .setNegativeButton("취소", (d, w) -> checkRetention(group, oldDays))
+                        .setNegativeButton(R.string.cancel, (d, w) -> checkRetention(group, oldDays))
                         .setOnCancelListener(d -> checkRetention(group, oldDays))
                         .show();
             });
@@ -237,22 +238,21 @@ public final class MainActivity extends Activity {
             int n = TrackDb.get(this).count();
             runOnUiThread(() -> {
                 if (n == 0) {
-                    append("지울 기록 없음");
+                    append(getString(R.string.nothing_to_delete));
                     return;
                 }
                 new AlertDialog.Builder(this)
-                        .setTitle("기록 전체 삭제")
-                        .setMessage("위치 기록 " + n + "개를 모두 지움. 되돌릴 수 없음. "
-                                + "필요하면 먼저 GPX로 내보내기.")
-                        .setPositiveButton("전체 삭제", (d, w) -> bg.execute(() -> {
+                        .setTitle(R.string.delete_all_title)
+                        .setMessage(getString(R.string.delete_all_message, n))
+                        .setPositiveButton(R.string.delete_all_ok, (d, w) -> bg.execute(() -> {
                             int deleted = TrackDb.get(this).deleteAll();
                             runOnUiThread(() -> {
-                                append("기록 " + deleted + "개 삭제");
+                                append(getString(R.string.deleted_all, deleted));
                                 refresh();
                             });
                         }))
-                        .setNeutralButton("GPX 내보내기", (d, w) -> exportGpx())
-                        .setNegativeButton("취소", null)
+                        .setNeutralButton(R.string.gpx_export, (d, w) -> exportGpx())
+                        .setNegativeButton(R.string.cancel, null)
                         .show();
             });
         });
@@ -296,9 +296,9 @@ public final class MainActivity extends Activity {
                 try (OutputStream out = getContentResolver().openOutputStream(u)) {
                     List<TrackDb.Point> pts = TrackDb.get(this).all();
                     Gpx.write(out, pts);
-                    runOnUiThread(() -> append("GPX 내보냄: " + pts.size() + "개 지점"));
+                    runOnUiThread(() -> append(getString(R.string.gpx_exported, pts.size())));
                 } catch (Exception e) {
-                    runOnUiThread(() -> append("GPX 내보내기 실패: " + e.getMessage()));
+                    runOnUiThread(() -> append(getString(R.string.gpx_export_failed, e.getMessage())));
                 }
             });
         } else if (req == REQ_IMPORT) {
@@ -307,11 +307,11 @@ public final class MainActivity extends Activity {
                     List<TrackDb.Point> pts = Gpx.read(in);
                     int added = TrackDb.get(this).insert(pts, "gpx");
                     runOnUiThread(() -> {
-                        append("GPX 가져옴: " + pts.size() + "개 중 " + added + "개 새로 추가");
+                        append(getString(R.string.gpx_imported, added, pts.size()));
                         refresh();
                     });
                 } catch (Exception e) {
-                    runOnUiThread(() -> append("GPX 가져오기 실패: " + e.getMessage()));
+                    runOnUiThread(() -> append(getString(R.string.gpx_import_failed, e.getMessage())));
                 }
             });
         }
@@ -321,31 +321,27 @@ public final class MainActivity extends Activity {
 
     private void refresh() {
         boolean on = Prefs.logging(this);
-        toggle.setText(on ? "기록 중지" : "기록 시작");
+        toggle.setText(on ? R.string.logging_stop : R.string.logging_start);
         (Prefs.mode(this) == Prefs.MODE_GPS ? gps : balanced).setChecked(true);
         boolean bgOk = checkSelfPermission(Manifest.permission.ACCESS_BACKGROUND_LOCATION)
                 == PackageManager.PERMISSION_GRANTED;
         background.setVisibility(bgOk ? View.GONE : View.VISIBLE);
-        permission.setText(bgOk
-                ? "위치 권한: 항상 허용. 기록은 켰을 때만 함. 타일만으로 켜고 끌 수 있고, "
-                        + "재부팅이나 앱 업데이트 뒤에도 켜져 있던 기록이 자동으로 다시 시작됨"
-                : "위치 권한: 앱 사용 중에만 허용. 타일을 누르면 앱이 잠깐 열리면서 기록이 켜짐. "
-                        + "재부팅이나 앱 업데이트 뒤에는 기록이 꺼진 채로 남음. "
-                        + "'항상 허용'은 권한만 바꾸는 것이고, 기록은 여전히 켰을 때만 함");
+        permission.setText(bgOk ? R.string.perm_always : R.string.perm_while_in_use);
 
         String f = Prefs.folder(this);
-        folder.setText(f == null ? "폴더: 선택 안 함" : "폴더: " + folderLabel(Uri.parse(f)));
+        folder.setText(f == null ? getString(R.string.folder_none) : getString(R.string.folder_label, folderLabel(Uri.parse(f))));
 
         bg.execute(() -> {
             String line = LocationService.statusLine(this);
             TrackDb db = TrackDb.get(this);
             int total = db.count();
             TrackDb.Point oldest = total == 0 ? null : db.after(Long.MIN_VALUE);
-            String info = oldest == null ? "저장된 기록 없음"
-                    : "저장된 기록 " + total + "개 · " + new SimpleDateFormat("yyyy.M.d", Locale.KOREA)
-                            .format(oldest.time) + "부터 · 약 " + Math.max(1, total * 60 / 1024) + "KB";
+            String info = oldest == null ? getString(R.string.track_none)
+                    : getString(R.string.track_info, total,
+                            DateFormat.getDateInstance(DateFormat.MEDIUM).format(new Date(oldest.time)),
+                            Math.max(1, total * 60 / 1024));
             runOnUiThread(() -> {
-                status.setText((on ? "● 기록 중 · " + Prefs.modeLabel(this) : "○ 꺼짐") + "\n" + line);
+                status.setText((on ? getString(R.string.status_on, Prefs.modeLabel(this)) : getString(R.string.status_off)) + "\n" + line);
                 trackInfo.setText(info);
             });
         });
@@ -376,56 +372,54 @@ public final class MainActivity extends Activity {
         scroll.addView(root);
 
         // Logging
-        TextView first = header("위치 기록");
+        TextView first = header(getString(R.string.section_logging));
         first.setPadding(0, 0, 0, dp(6));
         root.addView(first);
         status = text("", 15);
         root.addView(status);
         RadioGroup modes = new RadioGroup(this);
         balanced = new RadioButton(this);
-        balanced.setText("균형 모드 (기본) · Wi-Fi와 기지국, 약 100m, 배터리 적게 씀");
+        balanced.setText(R.string.mode_balanced_desc);
         gps = new RadioButton(this);
-        gps.setText("GPS 모드 · 수 m 정확도, 배터리 더 씀");
+        gps.setText(R.string.mode_gps_desc);
         modes.addView(balanced);
         modes.addView(gps);
         balanced.setOnClickListener(v -> setMode(Prefs.MODE_BALANCED));
         gps.setOnClickListener(v -> setMode(Prefs.MODE_GPS));
         root.addView(modes);
-        toggle = button("기록 시작", v -> toggleLogging());
+        toggle = button(getString(R.string.logging_start), v -> toggleLogging());
         root.addView(toggle);
         permission = text("", 13);
         root.addView(permission);
-        background = button("위치 권한을 '항상 허용'으로 바꾸기", v -> requestPermissions(
+        background = button(getString(R.string.perm_always_button), v -> requestPermissions(
                 new String[]{Manifest.permission.ACCESS_BACKGROUND_LOCATION}, REQ_PERM_BACKGROUND));
         root.addView(background);
 
         // Tagging
-        root.addView(header("사진에 위치 넣기"));
-        root.addView(text("Lightroom에서 JPG로 내보낼 때 메타데이터 '모두', 위치 정보 포함으로 설정. "
-                + "공유 메뉴에서 'JustPutGPS로 위치 넣기'를 고르거나, "
-                + "Quick Share 받는 폴더(Download/Quick Share)를 선택해 한 번에 처리", 13));
+        root.addView(header(getString(R.string.section_tagging)));
+        root.addView(text(getString(R.string.tagging_help), 13));
         folder = text("", 14);
         root.addView(folder);
         LinearLayout row = new LinearLayout(this);
-        row.addView(button("폴더 선택", v -> pickFolder()), weight());
-        row.addView(button("폴더 처리", v -> tagFolder()), weight());
+        row.addView(button(getString(R.string.choose_folder), v -> pickFolder()), weight());
+        row.addView(button(getString(R.string.process_folder), v -> tagFolder()), weight());
         root.addView(row);
-        root.addView(text("시간 보정 (분, 카메라 시간에 더함. 시간대가 틀렸을 때 예: 60, -60)", 13));
+        root.addView(text(getString(R.string.offset_label), 13));
         offset = number(Prefs.offsetMin(this), true);
         root.addView(offset);
-        root.addView(text("최대 간격 (분, 이보다 먼 기록만 있으면 건너뜀)", 13));
+        root.addView(text(getString(R.string.max_gap_label), 13));
         maxGap = number(Prefs.maxGapMin(this), false);
         root.addView(maxGap);
         overwrite = new CheckBox(this);
-        overwrite.setText("이미 위치가 있는 사진도 덮어쓰기");
+        overwrite.setText(R.string.overwrite_label);
         overwrite.setChecked(Prefs.overwrite(this));
         root.addView(overwrite);
 
         // Track
-        root.addView(header("기록 관리"));
+        root.addView(header(getString(R.string.section_track)));
         trackInfo = text("", 14);
         root.addView(trackInfo);
-        root.addView(text("보관 기간 (지난 기록은 하루 한 번 자동 삭제)", 13));
+        root.addView(text(getString(R.string.retention_label), 13));
         RadioGroup keep = new RadioGroup(this);
         keep.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < KEEP_DAYS.length; i++) {
@@ -438,12 +432,12 @@ public final class MainActivity extends Activity {
         }
         root.addView(keep);
         LinearLayout row2 = new LinearLayout(this);
-        row2.addView(button("GPX 내보내기", v -> exportGpx()), weight());
-        row2.addView(button("GPX 가져오기", v -> importGpx()), weight());
+        row2.addView(button(getString(R.string.gpx_export), v -> exportGpx()), weight());
+        row2.addView(button(getString(R.string.gpx_import), v -> importGpx()), weight());
         root.addView(row2);
-        root.addView(button("기록 전체 삭제", v -> confirmDeleteAll()));
+        root.addView(button(getString(R.string.delete_all_title), v -> confirmDeleteAll()));
 
-        root.addView(header("로그"));
+        root.addView(header(getString(R.string.section_log)));
         log = text("", 12);
         log.setTypeface(Typeface.MONOSPACE);
         log.setTextIsSelectable(true);

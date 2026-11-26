@@ -1,97 +1,94 @@
 # JustPutGPS
 
-폰으로 위치를 기록해 두고, 카메라로 찍어 Lightroom에서 내보낸 JPG에 그 위치를 넣는 안드로이드 앱. RawGeoTag(v1.4)의 후속.
+English | [한국어](README.ko.md)
 
-> **English summary.** JustPutGPS logs your phone's location with little battery (fused provider,
-> Wi-Fi/cell accuracy by default, batched fixes; optional GPS mode) and writes it into JPEGs from a
-> camera without GPS, matched by capture time. Share photos to the app or point it at a folder such
-> as `Download/Quick Share`; it edits the EXIF in place without re-encoding. Plain Android SDK, no
-> Google Play services, no network access. The UI is in Korean.
+An Android app that logs your phone's location and writes it into JPGs from a camera without GPS, once you have exported them from Lightroom. Successor to RawGeoTag (v1.4).
 
-## 만든 이유
+## Why
 
-- TZ 카메라는 촬영 시간만 기록하고 위치는 기록 안 함
-- 예전 방식: Geo Tracker로 GPX 기록, RawGeoTag로 RW2에 위치 기록. 앱 두 개, 파일 옮기기, 배터리 소모가 불편
-- 이제 기록과 태깅을 폰 앱 하나로 처리하고, 결과물인 JPG에 바로 넣음
+- My compact camera (Panasonic TZ series) records the capture time but not the location
+- The old way: record a GPX with Geo Tracker, then write the location into the RW2 files with RawGeoTag. Two apps, files to move around, and noticeable battery drain
+- Now one phone app does both the logging and the tagging, and writes straight into the finished JPGs
 
-## 사용 흐름
+## Workflow
 
-1. 외출할 때 빠른 설정 타일 "위치 기록"을 켬
-2. 태블릿에서 Lightroom 보정, JPG로 내보내기
-3. 태블릿에서 폰으로 Quick Share 전송
-4. 폰에서 받은 사진을 공유 메뉴의 "JustPutGPS로 위치 넣기"로 보내거나, 앱에서 "폴더 처리" (Pixel의 Quick Share 수신 폴더: `Download/Quick Share`)
+1. Turn on the "Location log" quick settings tile when you go out
+2. Edit in Lightroom on the tablet and export JPGs
+3. Send them from the tablet to the phone with Quick Share
+4. On the phone, share the photos to "Add location with JustPutGPS", or tap "Process folder" in the app (Pixel saves Quick Share files to `Download/Quick Share`)
 
-## 기록 모드
+## Logging modes
 
-| 모드 | 소스 | 간격 | 정확도 | 배터리 |
+| Mode | Source | Interval | Accuracy | Battery |
 |---|---|---|---|---|
-| 균형 (기본) | Fused, Wi-Fi와 기지국 위주 | 3분, 50m 이상 움직였을 때만 | 약 100m | 적음 |
-| GPS (옵션) | Fused, GPS 사용 | 30초, 15m 이상 움직였을 때만 | 수 m | 많음 |
+| Balanced (default) | Fused, mostly Wi-Fi and cell towers | 3 min, only after moving 50 m or more | about 100 m | low |
+| GPS (optional) | Fused, with GPS | 30 s, only after moving 15 m or more | a few meters | high |
 
-- 위치를 칩에 모았다가 한꺼번에 받음(균형 15분, GPS 5분). 그 사이 CPU가 잠들 수 있음
-- 위치마다 그 시점 폰의 시간대를 같이 저장. 해외에서 찍은 사진도 시간대를 맞춰 매칭
-- Google Play 서비스 없이 플랫폼 `LocationManager.FUSED_PROVIDER` 사용 (Android 12 이상)
+- Fixes are collected on the chip and delivered in batches (15 min in balanced mode, 5 min in GPS mode), so the CPU can sleep in between
+- Each fix also stores the phone's time zone at that moment, so photos taken abroad are matched in the right time zone
+- Uses the platform `LocationManager.FUSED_PROVIDER` without Google Play services (Android 12 or later)
+- The UI follows the phone's language: Korean when the phone is set to Korean, English otherwise
 
-## 매칭 규칙
+## Matching
 
-- 촬영 시간: EXIF `DateTimeOriginal`. `OffsetTimeOriginal`이 있으면 그 시간대 사용, 없으면 그 무렵 기록된 폰 시간대 사용
-- 앞뒤 기록이 둘 다 최대 간격(기본 30분) 안이면 시간 비율로 보간
-- 앞뒤 기록이 300m 안에 있으면 12시간까지 "머무름"으로 보고 태그 (움직이지 않으면 기록이 안 쌓이므로)
-- 한쪽만 최대 간격 안이면 가까운 쪽 위치 사용
-- 이미 위치가 있는 사진은 건너뜀 (옵션으로 덮어쓰기)
-- 시간 보정(분): 카메라 시간대 설정이 틀렸을 때 수동으로 더함
+- Capture time: EXIF `DateTimeOriginal`. Uses `OffsetTimeOriginal` when present, otherwise the phone's time zone recorded around that time
+- When the points before and after are both within the max gap (30 min by default), the position is interpolated by time
+- When the points before and after are within 300 m of each other, the photo counts as "stayed" and is tagged for gaps of up to 12 hours (no points are recorded while you do not move)
+- When only one side is within the max gap, the nearer point is used
+- Photos that already have a location are skipped (optionally overwritten)
+- Time offset (minutes): add it by hand when the camera's time zone setting was wrong
 
-## 사진 쓰기 방식
+## Writing photos
 
-- 폴더 처리: 선택한 폴더(예: `Download/Quick Share`)의 JPG를 제자리에서 수정. 하위 폴더는 안 봄
-- 공유로 받기: 제자리 수정을 먼저 시도, 쓰기 권한이 없으면 `Pictures/JustPutGPS`에 위치를 넣은 사본 저장
-- 쓰는 태그: `GPSVersionID`, `GPSLatitude(Ref)`, `GPSLongitude(Ref)`, `GPSDateStamp`, `GPSTimeStamp`
+- Process folder: edits the JPGs in the chosen folder (e.g. `Download/Quick Share`) in place. Subfolders are not scanned
+- Share to the app: tries to edit in place first; if the sharing app gives no write access, saves a tagged copy to `Pictures/JustPutGPS`
+- Only the EXIF is rewritten. The image is not re-encoded, and Lightroom's XMP metadata is kept
+- Tags written: `GPSVersionID`, `GPSLatitude(Ref)`, `GPSLongitude(Ref)`, `GPSDateStamp`, `GPSTimeStamp`
 
-## 권한
+## Permissions
 
-| 권한 | 용도 |
+| Permission | Used for |
 |---|---|
-| 정확한 위치 | 기록. 대략적인 위치만 허용하면 수 km 오차 |
-| 위치 "항상 허용" (선택) | 타일만으로 기록 시작, 재부팅이나 업데이트 뒤 켜져 있던 기록 자동 재개. 권한일 뿐이고 기록은 켰을 때만 함 |
-| 알림 | 기록 중 알림 (포그라운드 서비스) |
+| Precise location | Logging. With approximate location only, positions can be off by several km |
+| Location "Allow all the time" (optional) | Starting logging from the tile alone, and resuming logging that was on after a reboot or an app update. It is only a permission; logging still runs only when you turn it on |
+| Notifications | The ongoing notification while logging (foreground service) |
 
-## 기록 보관
+## Keeping records
 
-- 보관 기간: 3개월, 1년(기본), 무제한 중 선택. 지난 기록은 하루 한 번 자동 삭제
-- 기간을 줄이면 지난 기록을 바로 지움. 지울 기록이 있으면 개수를 보여주고 확인받음
-- 기록 전체 삭제 버튼: 지우기 전 확인 창에서 GPX 내보내기 가능
-- 용량: 지점당 약 50바이트. 균형 모드 1년에 약 2-10MB
-- 가져온 GPX도 보관 기간이 지나면 같이 지워짐
-- 앱 데이터는 Google 백업에서 제외 (`allowBackup=false`)
+- Retention: 3 months, 1 year (default) or forever. Older records are deleted once a day
+- Shortening the period deletes older records right away; if there are any, the app shows how many and asks first
+- "Delete all records" offers a GPX export in its confirmation dialog
+- Size: about 50 bytes per point, roughly 2-10 MB per year in balanced mode
+- Imported GPX points are deleted too once they pass the retention period
+- App data is excluded from Google backup (`allowBackup=false`)
 
-## 빌드
+## Build
 
-- Gradle 없이 JDK와 Android SDK 도구로 빌드. PocketSpot과 같은 방식
-- 도구 위치: `JAVA_HOME`, `ANDROID_HOME` 또는 `../android-build-tools`
+- Built with the JDK and Android SDK tools, without Gradle, the same way as PocketSpot
+- Tool locations: `JAVA_HOME`, `ANDROID_HOME`, or `../android-build-tools`
 
 ```sh
 ./build.sh            # build/JustPutGPS.apk
-./build.sh install    # 빌드 후 adb install
+./build.sh install    # build, then adb install
 ```
 
-- 첫 빌드 때 `keys/release.jks` 생성 (git 제외). 업데이트는 같은 키로 서명해야 함
+- The first build creates `keys/release.jks` (kept out of git). Updates must be signed with the same key
 
-## 구조
+## Structure
 
-| 파일 | 역할 |
+| File | Role |
 |---|---|
-| `LocationService` | 위치 기록 포그라운드 서비스, 모드별 요청 설정 |
-| `LoggingTile` | 빠른 설정 타일 |
-| `TrackDb` | SQLite 위치 저장 (UTC 시간 기준, 중복 무시) |
-| `Matcher` | 시간으로 위치 찾기 (보간, 머무름, 근접) |
-| `Tagger` | EXIF 읽기와 쓰기, 폴더 처리, 사본 저장 |
-| `Gpx` | GPX 내보내기와 가져오기 |
-| `ResumeReceiver` | 재부팅, 업데이트 뒤 기록 재개 ("항상 허용"일 때만) |
-| `MainActivity` | 화면 하나 (코드로 구성한 뷰) |
+| `LocationService` | Foreground service that logs the location, with per-mode request settings |
+| `LoggingTile` | Quick settings tile |
+| `TrackDb` | SQLite store of points (keyed by UTC time, duplicates ignored) |
+| `Matcher` | Finds the position for a time (interpolated, stayed, nearest) |
+| `Tagger` | Reads and writes EXIF, processes folders, saves copies |
+| `Gpx` | GPX export and import |
+| `ResumeReceiver` | Resumes logging after a reboot or update (only with "Allow all the time") |
+| `MainActivity` | The single screen (views built in code) |
 
-## 남은 일
+## Status
 
-- Pixel 9 Pro (Android 17, SDK 37)에서 확인함: 균형 모드 기록 시작, 시작 직후 첫 위치 저장, 공유로 받은 JPG 제자리 태그, 기록 없는 시간대 사진 건너뜀, Lightroom Android 내보내기 JPG 태그 (`OffsetTimeOriginal` 사용, XMP 유지), 업데이트 뒤 "항상 허용" 없으면 기록 꺼짐 처리
-- 아직 확인 안 함: 타일, GPS 모드 전환, 폴더 처리, 보관 기간과 전체 삭제 화면, "항상 허용" 상태의 재부팅과 업데이트 뒤 자동 재개, 하루 배터리 소모
-- Quick Share 폴더 자동 감시 (새 JPG가 들어오면 자동 태그, 알림)
-- 매칭 결과 미리보기 (지도와 목록)
+- Checked on a Pixel 9 Pro (Android 17, SDK 37): starting balanced logging, saving the first fix right after start, tagging shared JPGs in place, skipping photos from times with no record, tagging JPGs exported from Lightroom for Android (uses `OffsetTimeOriginal`, keeps XMP), logging switching off after an update without "Allow all the time"
+- Not checked yet: the tile, switching to GPS mode, folder processing, the retention and delete-all screens, automatic resume after a reboot or update with "Allow all the time", battery use over a full day
+- Ideas: watch the Quick Share folder and tag new JPGs automatically with a notification; preview matches on a map and in a list

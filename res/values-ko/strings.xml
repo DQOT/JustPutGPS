@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="share_label">JustPutGPS로 위치 넣기</string>
+    <string name="tile_label">위치 기록</string>
+
+    <string name="mode_balanced">균형 모드</string>
+    <string name="mode_gps">GPS 모드</string>
+    <string name="tile_off">꺼짐</string>
+
+    <string name="channel_logging">위치 기록</string>
+    <string name="notif_title">위치 기록 중 · %1$s</string>
+    <string name="action_stop">중지</string>
+    <string name="status_today">오늘 %1$d개</string>
+    <string name="status_last">" · 마지막 %1$s"</string>
+    <string name="status_on">● 기록 중 · %1$s</string>
+    <string name="status_off">○ 꺼짐</string>
+
+    <string name="how_stayed">머무름</string>
+    <string name="how_interpolated">보간</string>
+    <string name="how_nearest">근접</string>
+    <string name="tag_done">✓ %1$s  %2$.5f, %3$.5f  (%4$s, %5$d분)%6$s</string>
+    <string name="copy_saved">" · 사본을 %1$s에 저장"</string>
+    <string name="skip_not_writable">쓰기 불가 (%1$s)</string>
+    <string name="skip_read_failed">읽기 실패 (%1$s)</string>
+    <string name="skip_copy_failed">사본 저장 실패 (%1$s)</string>
+    <string name="skip_has_gps">이미 위치 있음</string>
+    <string name="skip_no_time">촬영 시간 없음</string>
+    <string name="skip_no_track">그 시각 기록 없음</string>
+
+    <string name="need_fine_location">정확한 위치 권한이 필요함. 대략적인 위치만 허용하면 수 km 오차가 생김</string>
+    <string name="tagging_shared">공유받은 사진 %1$d장 처리 중</string>
+    <string name="tag_summary">완료: %1$d장 태그, %2$d장 건너뜀</string>
+    <string name="pick_folder_first">먼저 폴더를 선택</string>
+    <string name="tagging_folder">폴더 처리 중</string>
+    <string name="folder_unreadable">폴더를 읽을 수 없음: %1$s. 폴더를 다시 선택</string>
+
+    <string name="retention_title">오래된 기록 삭제</string>
+    <string name="retention_message">보관 기간을 줄이면 지난 기록 %1$d개가 바로 삭제됨. 되돌릴 수 없음.</string>
+    <string name="retention_ok">삭제하고 변경</string>
+    <string name="deleted_old">지난 기록 %1$d개 삭제</string>
+    <string name="cancel">취소</string>
+    <string name="nothing_to_delete">지울 기록 없음</string>
+    <string name="delete_all_title">기록 전체 삭제</string>
+    <string name="delete_all_message">위치 기록 %1$d개를 모두 지움. 되돌릴 수 없음. 필요하면 먼저 GPX로 내보내기.</string>
+    <string name="delete_all_ok">전체 삭제</string>
+    <string name="deleted_all">기록 %1$d개 삭제</string>
+
+    <string name="gpx_export">GPX 내보내기</string>
+    <string name="gpx_import">GPX 가져오기</string>
+    <string name="gpx_exported">GPX 내보냄: %1$d개 지점</string>
+    <string name="gpx_export_failed">GPX 내보내기 실패: %1$s</string>
+    <string name="gpx_imported">GPX 가져옴: %2$d개 중 %1$d개 새로 추가</string>
+    <string name="gpx_import_failed">GPX 가져오기 실패: %1$s</string>
+
+    <string name="logging_start">기록 시작</string>
+    <string name="logging_stop">기록 중지</string>
+    <string name="perm_always">위치 권한: 항상 허용. 기록은 켰을 때만 함. 타일만으로 켜고 끌 수 있고, 재부팅이나 앱 업데이트 뒤에도 켜져 있던 기록이 자동으로 다시 시작됨</string>
+    <string name="perm_while_in_use">위치 권한: 앱 사용 중에만 허용. 타일을 누르면 앱이 잠깐 열리면서 기록이 켜짐. 재부팅이나 앱 업데이트 뒤에는 기록이 꺼진 채로 남음. \'항상 허용\'은 권한만 바꾸는 것이고, 기록은 여전히 켰을 때만 함</string>
+    <string name="perm_always_button">위치 권한을 \'항상 허용\'으로 바꾸기</string>
+    <string name="folder_none">폴더: 선택 안 함</string>
+    <string name="folder_label">폴더: %1$s</string>
+    <string name="track_none">저장된 기록 없음</string>
+    <string name="track_info">저장된 기록 %1$d개 · %2$s부터 · 약 %3$dKB</string>
+
+    <string name="section_logging">위치 기록</string>
+    <string name="mode_balanced_desc">균형 모드 (기본) · Wi-Fi와 기지국, 약 100m, 배터리 적게 씀</string>
+    <string name="mode_gps_desc">GPS 모드 · 수 m 정확도, 배터리 더 씀</string>
+    <string name="section_tagging">사진에 위치 넣기</string>
+    <string name="tagging_help">Lightroom에서 JPG로 내보낼 때 메타데이터 \'모두\', 위치 정보 포함으로 설정. 공유 메뉴에서 \'JustPutGPS로 위치 넣기\'를 고르거나, Quick Share 받는 폴더(Download/Quick Share)를 선택해 한 번에 처리</string>
+    <string name="choose_folder">폴더 선택</string>
+    <string name="process_folder">폴더 처리</string>
+    <string name="offset_label">시간 보정 (분, 카메라 시간에 더함. 시간대가 틀렸을 때 예: 60, -60)</string>
+    <string name="max_gap_label">최대 간격 (분, 이보다 먼 기록만 있으면 건너뜀)</string>
+    <string name="overwrite_label">이미 위치가 있는 사진도 덮어쓰기</string>
+    <string name="section_track">기록 관리</string>
+    <string name="retention_label">보관 기간 (지난 기록은 하루 한 번 자동 삭제)</string>
+    <string name="keep_3m">3개월</string>
+    <string name="keep_1y">1년</string>
+    <string name="keep_forever">무제한</string>
+    <string name="section_log">로그</string>
+</resources>

@@ -80,7 +80,7 @@ public final class LocationService extends Service {
         nm = getSystemService(NotificationManager.class);
         io = Executors.newSingleThreadExecutor();
         nm.createNotificationChannel(new NotificationChannel(
-                CHANNEL, "위치 기록", NotificationManager.IMPORTANCE_LOW));
+                CHANNEL, getString(R.string.channel_logging), NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override
@@ -185,17 +185,17 @@ public final class LocationService extends Service {
                 PendingIntent.FLAG_IMMUTABLE);
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_pin)
-                .setContentTitle("위치 기록 중 · " + Prefs.modeLabel(this))
+                .setContentTitle(getString(R.string.notif_title, Prefs.modeLabel(this)))
                 .setContentText(statusLine(this))
                 .setOngoing(true)
                 .setShowWhen(false)
                 .setContentIntent(open)
                 .addAction(new Notification.Action.Builder(
-                        Icon.createWithResource(this, R.drawable.ic_pin), "중지", stop).build())
+                        Icon.createWithResource(this, R.drawable.ic_pin), getString(R.string.action_stop), stop).build())
                 .build();
     }
 
-    /** "오늘 12개 · 마지막 14:05 (±30m)". Touches the database, keep off the main thread when possible. */
+    /** "Today: 12 · last 11/26 14:05 (±30m)". Touches the database, keep off the main thread when possible. */
     static String statusLine(Context c) {
         TrackDb db = TrackDb.get(c);
         Calendar midnight = Calendar.getInstance();
@@ -205,9 +205,9 @@ public final class LocationService extends Service {
         midnight.set(Calendar.MILLISECOND, 0);
         int today = db.countSince(midnight.getTimeInMillis());
         TrackDb.Point last = db.last();
-        String s = "오늘 " + today + "개";
+        String s = c.getString(R.string.status_today, today);
         if (last != null) {
-            s += " · 마지막 " + new SimpleDateFormat("M/d HH:mm", Locale.KOREA).format(last.time);
+            s += c.getString(R.string.status_last, new SimpleDateFormat("M/d HH:mm", Locale.ROOT).format(last.time));
             if (last.acc > 0) s += " (±" + Math.round(last.acc) + "m)";
         }
         return s;

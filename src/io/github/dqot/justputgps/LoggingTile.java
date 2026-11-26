@@ -48,7 +48,7 @@ public final class LoggingTile extends TileService {
         if (t == null) return;
         boolean on = Prefs.logging(this);
         t.setState(on ? Tile.STATE_ACTIVE : Tile.STATE_INACTIVE);
-        t.setSubtitle(on ? Prefs.modeLabel(this) : "꺼짐");
+        t.setSubtitle(on ? Prefs.modeLabel(this) : getString(R.string.tile_off));
         t.updateTile();
     }
 }

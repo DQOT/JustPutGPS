@@ -19,7 +19,7 @@ final class Prefs {
     static void setMode(Context c, int v) { sp(c).edit().putInt("mode", v).apply(); }
 
     static String modeLabel(Context c) {
-        return mode(c) == MODE_GPS ? "GPS 모드" : "균형 모드";
+        return c.getString(mode(c) == MODE_GPS ? R.string.mode_gps : R.string.mode_balanced);
     }
 
     /** Whether the user wants logging on. The service follows this. */

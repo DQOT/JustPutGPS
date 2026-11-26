@@ -6,9 +6,9 @@ final class Matcher {
     static final class Result {
         final double lat, lon;
         final long gapMs;   // distance in time to the closest recorded point
-        final String how;
+        final int how;      // R.string.how_*
 
-        Result(double lat, double lon, long gapMs, String how) {
+        Result(double lat, double lon, long gapMs, int how) {
             this.lat = lat;
             this.lon = lon;
             this.gapMs = gapMs;
@@ -34,13 +34,13 @@ final class Matcher {
             if (stayed || (ga <= maxGapMs && gb <= maxGapMs)) {
                 double f = span == 0 ? 0 : (double) ga / span;
                 return new Result(a.lat + (b.lat - a.lat) * f, a.lon + (b.lon - a.lon) * f,
-                        Math.min(ga, gb), stayed ? "머무름" : "보간");
+                        Math.min(ga, gb), stayed ? R.string.how_stayed : R.string.how_interpolated);
             }
         }
         TrackDb.Point n = a == null ? b : b == null ? a : (utc - a.time <= b.time - utc ? a : b);
         if (n == null) return null;
         long gap = Math.abs(utc - n.time);
-        return gap <= maxGapMs ? new Result(n.lat, n.lon, gap, "근접") : null;
+        return gap <= maxGapMs ? new Result(n.lat, n.lon, gap, R.string.how_nearest) : null;
     }
 
     static double meters(TrackDb.Point a, TrackDb.Point b) {
