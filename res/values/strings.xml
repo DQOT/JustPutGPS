@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">JustPutGPS</string>
+    <string name="share_label">JustPutGPS로 위치 넣기</string>
+    <string name="tile_label">위치 기록</string>
+    <color name="icon_bg">#FF1E6B52</color>
+</resources>
