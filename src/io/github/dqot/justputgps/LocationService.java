@@ -47,6 +47,19 @@ public final class LocationService extends Service {
     /** Fixes worse than this are noise for photo tagging. */
     private static final float MAX_ACCURACY_M = 1000f;
 
+    /**
+     * A fix is stored when the phone moved this far since the last stored point, or when this much
+     * time passed. The time rule keeps a point every few minutes while staying in one place, so a
+     * photo taken there hours later still has a nearby point on both sides. The system computes a
+     * fix every interval either way, so filtering here instead of in the request costs no battery.
+     */
+    private static final float MIN_MOVE_BALANCED_M = 50f;
+    private static final float MIN_MOVE_GPS_M = 15f;
+    static final long HEARTBEAT_MS = 10 * 60_000L;
+
+    private TrackDb.Point lastSaved; // only touched on io
+    private float minMoveM;
+
     private LocationManager lm;
     private LocationListener listener;
     private ExecutorService io;
@@ -111,16 +124,15 @@ public final class LocationService extends Service {
     private void requestUpdates() {
         if (listener != null) lm.removeUpdates(listener);
         boolean gps = Prefs.mode(this) == Prefs.MODE_GPS;
+        minMoveM = gps ? MIN_MOVE_GPS_M : MIN_MOVE_BALANCED_M;
 
         LocationRequest req = gps
                 ? new LocationRequest.Builder(30_000L)
                         .setQuality(LocationRequest.QUALITY_HIGH_ACCURACY)
-                        .setMinUpdateDistanceMeters(15f)
                         .setMaxUpdateDelayMillis(5 * 60_000L)
                         .build()
                 : new LocationRequest.Builder(3 * 60_000L)
                         .setQuality(LocationRequest.QUALITY_BALANCED_POWER_ACCURACY)
-                        .setMinUpdateDistanceMeters(50f)
                         .setMaxUpdateDelayMillis(15 * 60_000L)
                         .build();
 
@@ -141,8 +153,7 @@ public final class LocationService extends Service {
         };
         try {
             lm.requestLocationUpdates(provider, req, io, listener);
-            // The distance filter and batching can hold back the first fix for a long time when the
-            // phone stays put, so take one fix right away.
+            // Batching can hold back the first fix for up to the max delay, so take one right away.
             final String p = provider;
             lm.getCurrentLocation(provider, req, new CancellationSignal(), io, l -> {
                 if (l == null) {
@@ -164,11 +175,19 @@ public final class LocationService extends Service {
     private void save(List<Location> ls) {
         List<TrackDb.Point> pts = new ArrayList<>(ls.size());
         TimeZone tz = TimeZone.getDefault();
+        if (lastSaved == null) lastSaved = TrackDb.get(this).last();
         for (Location l : ls) {
             if (l.hasAccuracy() && l.getAccuracy() > MAX_ACCURACY_M) continue;
             long t = l.getTime();
-            pts.add(new TrackDb.Point(t, l.getLatitude(), l.getLongitude(),
-                    l.hasAccuracy() ? l.getAccuracy() : 0f, tz.getOffset(t) / 60_000));
+            TrackDb.Point p = new TrackDb.Point(t, l.getLatitude(), l.getLongitude(),
+                    l.hasAccuracy() ? l.getAccuracy() : 0f, tz.getOffset(t) / 60_000);
+            boolean keep = lastSaved == null
+                    || t - lastSaved.time >= HEARTBEAT_MS
+                    || Matcher.meters(lastSaved, p) >= minMoveM;
+            if (keep && (lastSaved == null || t > lastSaved.time)) {
+                pts.add(p);
+                lastSaved = p;
+            }
         }
         Log.i(TAG, "got " + ls.size() + " fixes, kept " + pts.size());
         if (pts.isEmpty()) return;
