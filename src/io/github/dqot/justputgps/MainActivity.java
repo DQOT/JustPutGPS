@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.InputType;
 import android.view.View;
@@ -446,7 +447,7 @@ public final class MainActivity extends Activity {
         updates.setOnCheckedChangeListener((b, on) -> {
             Prefs.setUpdateCheck(this, on);
             UpdateCheck.schedule(this);
-            if (on && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+            if (on && Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                     != PackageManager.PERMISSION_GRANTED) {
                 requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_PERM_NOTIFY);
             }
