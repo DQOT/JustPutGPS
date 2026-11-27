@@ -78,4 +78,11 @@
     <string name="keep_1y">1년</string>
     <string name="keep_forever">무제한</string>
     <string name="section_log">로그</string>
+
+    <string name="section_updates">업데이트</string>
+    <string name="update_check">업데이트 확인</string>
+    <string name="update_check_help">하루 한 번 GitHub에서 최신 릴리스를 확인하고, 새 버전이 있으면 알림. 앱의 유일한 인터넷 사용이며, 위치 기록과 사진은 보내지 않음</string>
+    <string name="update_channel">업데이트</string>
+    <string name="update_title">JustPutGPS %1$s 업데이트</string>
+    <string name="update_text">눌러서 릴리스 페이지 열기</string>
 </resources>

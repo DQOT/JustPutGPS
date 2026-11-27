@@ -52,7 +52,8 @@ An Android app that logs your phone's location and writes it into JPGs from a ca
 |---|---|
 | Precise location | Logging. With approximate location only, positions can be off by several km |
 | Location "Allow all the time" (optional) | Starting logging from the tile alone, and resuming logging that was on after a reboot or an app update. It is only a permission; logging still runs only when you turn it on |
-| Notifications | The ongoing notification while logging (foreground service) |
+| Notifications | The ongoing notification while logging (foreground service), and the update notice |
+| Internet, network state | The daily update check: one request to api.github.com for the latest release (can be turned off) |
 
 ## Keeping records
 
@@ -62,6 +63,7 @@ An Android app that logs your phone's location and writes it into JPGs from a ca
 - Size: about 50 bytes per point, roughly 2-10 MB per year in balanced mode
 - Imported GPX points are deleted too once they pass the retention period
 - App data is excluded from Google backup (`allowBackup=false`)
+- Recorded locations and photos never leave the phone. The only network request is the daily update check (one request for the latest release; can be turned off in the app)
 
 ## Build
 

@@ -36,6 +36,7 @@ public final class MainActivity extends Activity {
 
     private static final int REQ_PERM_START = 1;
     private static final int REQ_PERM_BACKGROUND = 2;
+    private static final int REQ_PERM_NOTIFY = 3;
     private static final int REQ_FOLDER = 10;
     private static final int REQ_EXPORT = 11;
     private static final int REQ_IMPORT = 12;
@@ -57,6 +58,7 @@ public final class MainActivity extends Activity {
         super.onCreate(state);
         buildUi();
         handleIntent(getIntent());
+        UpdateCheck.schedule(this);
     }
 
     @Override
@@ -436,6 +438,21 @@ public final class MainActivity extends Activity {
         row2.addView(button(getString(R.string.gpx_import), v -> importGpx()), weight());
         root.addView(row2);
         root.addView(button(getString(R.string.delete_all_title), v -> confirmDeleteAll()));
+
+        root.addView(header(getString(R.string.section_updates)));
+        CheckBox updates = new CheckBox(this);
+        updates.setText(R.string.update_check);
+        updates.setChecked(Prefs.updateCheck(this));
+        updates.setOnCheckedChangeListener((b, on) -> {
+            Prefs.setUpdateCheck(this, on);
+            UpdateCheck.schedule(this);
+            if (on && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_PERM_NOTIFY);
+            }
+        });
+        root.addView(updates);
+        root.addView(text(getString(R.string.update_check_help), 13));
 
         root.addView(header(getString(R.string.section_log)));
         log = text("", 12);

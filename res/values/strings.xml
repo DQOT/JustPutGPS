@@ -80,4 +80,11 @@
     <string name="keep_1y">1 year</string>
     <string name="keep_forever">Forever</string>
     <string name="section_log">Log</string>
+
+    <string name="section_updates">Updates</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_check_help">Once a day, asks GitHub for the latest release and notifies you when there is a new version. This is the app\'s only network access; recorded locations and photos are never sent.</string>
+    <string name="update_channel">Updates</string>
+    <string name="update_title">JustPutGPS %1$s is available</string>
+    <string name="update_text">Tap to open the release page.</string>
 </resources>

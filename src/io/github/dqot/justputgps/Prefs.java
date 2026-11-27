@@ -51,6 +51,10 @@ final class Prefs {
         return days <= 0 ? -1 : System.currentTimeMillis() - days * 86_400_000L;
     }
 
+    /** Daily check for a new GitHub release (see {@link UpdateCheck}). On by default. */
+    static boolean updateCheck(Context c) { return sp(c).getBoolean("update_check", true); }
+    static void setUpdateCheck(Context c, boolean v) { sp(c).edit().putBoolean("update_check", v).apply(); }
+
     /** SAF tree URI of the folder that receives photos (e.g. Download/Quick Share). */
     static String folder(Context c) { return sp(c).getString("folder", null); }
     static void setFolder(Context c, String v) { sp(c).edit().putString("folder", v).apply(); }
